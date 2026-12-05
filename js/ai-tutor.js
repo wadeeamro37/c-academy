@@ -50,19 +50,27 @@ export function prefillTutor({ mode = 'explain', text = '', context = '' }) {
 }
 
 // ------------------------------------------------------------------ markdown-lite
+
 export function renderMarkdown(text) {
     const frag = document.createDocumentFragment();
-    const parts = String(text).split(/```/);
+    const parts = String(text ?? '').split(/```/);
+
     parts.forEach((part, i) => {
         if (i % 2 === 1) {
             const nl = part.indexOf('\n');
             const lang = nl === -1 ? '' : part.slice(0, nl).trim();
             const body = nl === -1 ? part : part.slice(nl + 1);
-            frag.append(codeBlock(body.replace(/\n+$/, ''), { title: lang || 'code' }));
+
+            frag.append(
+                codeBlock(body.replace(/\n+$/, ''), {
+                    title: lang || 'code'
+                })
+            );
         } else {
             frag.append(...blocks(part));
         }
     });
+
     return frag;
 }
 
@@ -70,43 +78,126 @@ function blocks(text) {
     const out = [];
     let list = null;
     let para = [];
+    let tableRows = [];
+
     const flushPara = () => {
-        if (para.length) out.push(h('p', null, rich(para.join(' '))));
+        if (para.length) {
+            out.push(h('p', null, rich(para.join(' '))));
+        }
         para = [];
     };
+
     const flushList = () => {
         if (list) out.push(list);
         list = null;
     };
-    for (const raw of text.split('\n')) {
-        const line = raw.trimEnd();
+
+    const flushTable = () => {
+        if (!tableRows.length) return;
+
+        const rows = tableRows.filter(row =>
+            !/^\s*\|?[\s:-]+\|[\s|:-]*$/.test(row)
+        );
+
+        if (rows.length) {
+            const parseRow = row =>
+                row.trim().replace(/^\|/, '').replace(/\|$/, '')
+                    .split('|').map(cell => cell.trim());
+
+            const headers = parseRow(rows[0]);
+            const table = h('table', { class: 'md-table' });
+
+            const thead = h('thead');
+            const headerRow = h('tr');
+
+            headers.forEach(cell => {
+                headerRow.append(h('th', null, rich(cell)));
+            });
+
+            thead.append(headerRow);
+            table.append(thead);
+
+            const tbody = h('tbody');
+
+            rows.slice(1).forEach(row => {
+                const cells = parseRow(row);
+                const tr = h('tr');
+
+                headers.forEach((_, index) => {
+                    tr.append(
+                        h('td', null, rich(cells[index] || ''))
+                    );
+                });
+
+                tbody.append(tr);
+            });
+
+            table.append(tbody);
+
+            out.push(
+                h('div', { class: 'md-table-wrap' }, table)
+            );
+        }
+
+        tableRows = [];
+    };
+
+    const isTableRow = line =>
+        /^\s*\|.*\|?\s*$/.test(line) && line.includes('|');
+
+    for (const raw of String(text).split('\n')) {
+        const line = raw.trim();
+
         const bullet = /^\s*[-*•]\s+(.*)$/.exec(line);
         const numbered = /^\s*(\d+)[.)]\s+(.*)$/.exec(line);
-        const heading = /^\s*#{1,4}\s+(.*)$/.exec(line);
-        if (!line.trim()) {
+        const heading = /^\s*(#{1,4})\s+(.*)$/.exec(line);
+
+        if (isTableRow(line)) {
+            flushPara();
+            flushList();
+            tableRows.push(line);
+            continue;
+        }
+
+        flushTable();
+
+        if (!line) {
             flushPara();
             flushList();
         } else if (heading) {
             flushPara();
             flushList();
-            out.push(h('h4', { class: 'md-h' }, rich(heading[1])));
+
+            const level = heading[1].length + 1;
+            out.push(
+                h(`h${level}`, { class: 'md-h' }, rich(heading[2]))
+            );
         } else if (bullet || numbered) {
             flushPara();
+
             const tag = numbered ? 'ol' : 'ul';
+
             if (!list || list.tagName.toLowerCase() !== tag) {
                 flushList();
                 list = h(tag, { class: 'md-list' });
             }
-            list.append(h('li', null, rich(bullet ? bullet[1] : numbered[2])));
+
+            list.append(
+                h('li', null, rich(bullet ? bullet[1] : numbered[2]))
+            );
         } else {
             flushList();
-            para.push(line.trim());
+            para.push(line);
         }
     }
+
     flushPara();
     flushList();
+    flushTable();
+
     return out;
 }
+
 
 // -------------------------------------------------------------------- view
 export function renderTutor(container) {
