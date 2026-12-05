@@ -90,9 +90,11 @@ function blocks(text) {
 
     // إصلاح علامات Markdown التي قد يرسلها النموذج بشكل غير صحيح.
     const normalized = String(text ?? '')
-        .replace(/\\\|/g, '|')
-        .replace(/\s*\|\s*\|\s*/g, '|\n|');
-
+    .replace(/\\\|/g, '|')
+    // فصل صفوف الجدول حتى لو أرسلها النموذج في سطر واحد
+    .replace(/\|\s+\|(?=\s*(?:[-:]|\|))/g, '|\n|')
+    .replace(/\|\s*\|\s*/g, '|\n|')
+    .replace(/[ \t]+/g, ' ');
     const flushPara = () => {
         if (para.length) {
             out.push(h('p', null, rich(para.join(' '))));
