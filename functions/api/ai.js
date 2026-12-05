@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: POST /api/ai  (and GET /api/ai for a status probe)
 //
-// - The Gemini API key is read ONLY from context.env.GEMINI_API_KEY (an encrypted secret).
+// - The API key is read ONLY from context.env.GEMINI_API_KEY (an encrypted secret).
 // - The browser never sees the key, the model name or raw upstream errors.
 // - User-supplied code is only ever sent to the model as text; it is never executed here.
 
@@ -28,7 +28,6 @@ const MODES = {
     chat: 'الوضع الحالي: محادثة عامة حول C++.',
 };
 
-const SYSTEM_PROMPT = 
 const SYSTEM_PROMPT = `أنت «رفيقك البرمجي»، المساعد التعليمي في منصة «C++ أكاديمي». مهمتك تعليم C++ للمبتدئين باللغة العربية.
 
 قواعد الشخصية:
@@ -60,7 +59,6 @@ const SYSTEM_PROMPT = `أنت «رفيقك البرمجي»، المساعد ا�
 - تجنب الجداول إذا كان عرضها غير مناسب للهاتف.
 - افصل بين الشرح والكود بأسطر واضحة.
 - كن مختصراً ومنظماً قدر الإمكان.`;
-
 
 const JSON_HEADERS = {
     'Content-Type': 'application/json; charset=utf-8',
@@ -196,7 +194,7 @@ function validate(payload) {
         messages.push({ role, text });
     }
     if (total > LIMITS.maxTotalChars) return { error: 'المحادثة طويلة جداً، ابدأ محادثة جديدة.' };
-    // Gemini requires the conversation to start with a user turn and to alternate.
+    // The conversation must start with a user turn and alternate.
     while (messages.length && messages[0].role !== 'user') messages.shift();
     if (!messages.length || messages[messages.length - 1].role !== 'user') return { error: 'يجب أن تكون آخر رسالة من الطالب.' };
     const merged = [];
@@ -207,7 +205,6 @@ function validate(payload) {
     }
     return { mode, context, messages: merged };
 }
-
 
 // ---------------------------------------------------------------- Groq call
 
@@ -221,10 +218,19 @@ function extractGroqText(data) {
     };
 }
 
+// Cleans small things that break Markdown rendering in the page:
+// stray "نسخ" / "cpp" lines before a code fence, and "\|" inside tables.
+function normalizeReply(text) {
+    return text
+        .replace(/\r\n/g, '\n')
+        .replace(/^[ \t]*(?:نسخ|cpp|c\+\+)(?:[ \t]*(?:نسخ|cpp|c\+\+))*[ \t]*\n(?=[ \t]*```)/gim, '')
+        .replace(/\\\|/g, '|')
+        .trim();
+}
+
 async function callGroq(env, { mode, context, messages }) {
     const model = (
-        env.GROQ_MODEL &&
-        /^[a-z0-9._/-]{3,80}$/i.test(env.GROQ_MODEL)
+        env.GROQ_MODEL && /^[a-z0-9._/-]{3,80}$/i.test(env.GROQ_MODEL)
             ? env.GROQ_MODEL
             : DEFAULT_MODEL
     ).trim();
@@ -253,10 +259,7 @@ async function callGroq(env, { mode, context, messages }) {
     };
 
     const controller = new AbortController();
-    const timer = setTimeout(
-        () => controller.abort(),
-        LIMITS.upstreamTimeoutMs
-    );
+    const timer = setTimeout(() => controller.abort(), LIMITS.upstreamTimeoutMs);
 
     try {
         const res = await fetch(API_URL, {
@@ -269,14 +272,14 @@ async function callGroq(env, { mode, context, messages }) {
             signal: controller.signal,
         });
 
-       if (!res.ok) {
-    const errorDetails = await res.text();
-    console.error('Groq upstream error:', res.status, errorDetails);
-    return { upstreamStatus: res.status };
-}
+        if (!res.ok) {
+            const errorDetails = await res.text();
+            console.error('Groq upstream error:', res.status, errorDetails);
+            return { upstreamStatus: res.status };
+        }
+
         const data = await res.json();
         return { data };
-
     } catch (e) {
         console.error('Groq request failed', e?.name);
 
@@ -284,12 +287,10 @@ async function callGroq(env, { mode, context, messages }) {
             timeout: e?.name === 'AbortError',
             networkError: true,
         };
-
     } finally {
         clearTimeout(timer);
     }
 }
-
 
 // ---------------------------------------------------------------- handlers
 export async function onRequestGet({ env }) {
@@ -328,7 +329,7 @@ export async function onRequestPost(context) {
     const checked = validate(payload);
     if (checked.error) return fail(400, 'BAD_REQUEST', checked.error);
 
-   const result = await callGroq(env, checked);
+    const result = await callGroq(env, checked);
     if (result.timeout) return fail(504, 'TIMEOUT', 'استغرق المساعد وقتاً أطول من المتوقع. حاول مرة أخرى بسؤال أقصر.');
     if (result.networkError) return fail(502, 'UPSTREAM_UNREACHABLE', 'تعذّر الوصول إلى خدمة الذكاء الاصطناعي حالياً. حاول لاحقاً.');
     if (result.upstreamStatus) {
@@ -342,15 +343,15 @@ export async function onRequestPost(context) {
 
     const out = extractGroqText(result.data);
 
-if (!out.text) {
-    return fail(502, 'EMPTY', 'لم يصل رد من المساعد. حاول مرة أخرى.');
-}
+    if (!out.text) {
+        return fail(502, 'EMPTY', 'لم يصل رد من المساعد. حاول مرة أخرى.');
+    }
 
-return json(200, {
-    ok: true,
-    reply: out.text,
-    truncated: out.finish === 'length',
-});
+    return json(200, {
+        ok: true,
+        reply: normalizeReply(out.text),
+        truncated: out.finish === 'length',
+    });
 }
 
 // Any other method
