@@ -622,3 +622,40 @@ pre.code code { font-family: inherit; }
 
 .not-found { padding-block: 80px; text-align: center; }
 .not-found .lead { margin-inline: auto; }
+
+.md-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 12px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.md-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+    font-size: 0.9rem;
+}
+
+.md-table th,
+.md-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    min-width: 90px;
+    vertical-align: top;
+}
+
+.md-table th {
+    font-weight: 700;
+    background: var(--surface);
+}
+
+.md-table tr:last-child td {
+    border-bottom: none;
+}
+
+.md-h {
+    margin: 14px 0 8px;
+    font-weight: 700;
+}
