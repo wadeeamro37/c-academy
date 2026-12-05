@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>C++ أكاديمي | ابدأ من الصفر، وفكّر كمبرمج</title>
+    <meta name="description" content="منصة عربية تفاعلية لتعلم لغة C++ من الصفر: شروحات مبسطة، أمثلة مُختبرة، اختبارات وتحديات، نقاط وإنجازات، ومساعد ذكاء اصطناعي «رفيقك البرمجي».">
+    <meta name="theme-color" content="#0b1020">
+    <meta property="og:title" content="C++ أكاديمي">
+    <meta property="og:description" content="ابدأ من الصفر، وفكّر كمبرمج. تعلّم C++ بالعربية بطريقة تفاعلية.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_AR">
+    <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+    <link rel="stylesheet" href="css/themes.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <script src="js/theme-init.js"></script>
+</head>
+<body data-route="home">
+    <a class="skip-link" href="#main">تخطَّ إلى المحتوى الرئيسي</a>
+
+    <header class="site-header">
+        <div class="container nav-bar">
+            <a class="brand" href="#/" aria-label="C++ أكاديمي - الصفحة الرئيسية">
+                <span class="brand-mark" aria-hidden="true" dir="ltr">C++</span>
+                <span class="brand-name">C++ أكاديمي</span>
+            </a>
+            <nav class="nav" aria-label="التنقل الرئيسي">
+                <ul id="nav-links" class="nav-links">
+                    <li><a data-nav href="#/">الرئيسية</a></li>
+                    <li><a data-nav href="#/path">المسار التعليمي</a></li>
+                    <li><a data-nav href="#/challenges">التحديات</a></li>
+                    <li><a data-nav href="#/ai">مساعد الذكاء الاصطناعي</a></li>
+                    <li><a data-nav href="#/about">عن المشروع</a></li>
+                </ul>
+            </nav>
+            <div class="nav-tools">
+                <a id="nav-xp" class="xp-chip" href="#/path" title="لوحة الطالب"></a>
+                <button id="theme-toggle" type="button" class="icon-btn" aria-pressed="false" aria-label="التبديل بين الوضع الليلي والنهاري">
+                    <span class="theme-icon" aria-hidden="true">🌙</span>
+                </button>
+                <button id="menu-toggle" type="button" class="icon-btn menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="فتح القائمة">
+                    <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <noscript>
+            <div class="container"><p class="banner banner-warn">يحتاج هذا الموقع إلى تفعيل JavaScript ليعمل.</p></div>
+        </noscript>
+
+        <!-- ============================ الصفحة الرئيسية ============================ -->
+        <div id="view-home">
+            <section class="hero" aria-labelledby="hero-title">
+                <div class="container hero-grid">
+                    <div class="hero-copy">
+                        <p class="eyebrow">ابدأ من الصفر، وفكّر كمبرمج</p>
+                        <h1 id="hero-title">رحلتك في عالم البرمجة تبدأ من هنا</h1>
+                        <p class="hero-lead">تعلم C++ من الصفر بطريقة تفاعلية، افهم الأكواد، حل التحديات، واكتشف كيف تفكر كمبرمج مع مساعدك الذكي.</p>
+                        <div class="hero-actions">
+                            <a id="hero-cta" class="btn btn-primary btn-lg" href="#/path">ابدأ التعلم الآن</a>
+                            <button type="button" class="btn btn-ghost btn-lg" data-scroll="problem">اكتشف المنصة</button>
+                        </div>
+                        <ul class="hero-stats" aria-label="أرقام المنصة">
+                            <li><strong id="stat-stages">7</strong><span>مراحل</span></li>
+                            <li><strong id="stat-lessons">—</strong><span>درساً</span></li>
+                            <li><strong id="stat-challenges">—</strong><span>تحدياً</span></li>
+                        </ul>
+                    </div>
+                    <div class="hero-visual" aria-hidden="true">
+                        <div class="code-window" dir="ltr">
+                            <div class="window-bar"><i></i><i></i><i></i><span>main.cpp</span></div>
+<pre class="code" data-highlight><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int n;
+    cout &lt;&lt; "Enter a number: ";
+    cin &gt;&gt; n;
+
+    for (int i = 1; i &lt;= n; i++) {
+        cout &lt;&lt; i &lt;&lt; " ";
+    }
+    return 0;
+}</code></pre>
+                            <div class="window-out"><span class="out-label">output</span><code>Enter a number: 5<br>1 2 3 4 5</code></div>
+                        </div>
+                        <div class="float-card float-xp"><span class="fc-icon">✦</span><div><strong>+20 XP</strong><small>أكملت درساً جديداً</small></div></div>
+                        <div class="float-card float-badge"><span class="fc-icon">🏅</span><div><strong>إنجاز جديد</strong><small>اجتزت اختبار مرحلة</small></div></div>
+                        <div class="float-card float-quiz"><span class="fc-icon">🎯</span><div><strong>توقّع الناتج</strong><small>ماذا سيطبع هذا الكود؟</small></div></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="problem" class="section" aria-labelledby="problem-h">
+                <div class="container narrow">
+                    <p class="eyebrow">المشكلة</p>
+                    <h2 id="problem-h" class="section-h">لماذا يتعثر كثير من الطلاب في البداية؟</h2>
+                    <blockquote class="quote">يبدأ كثير من طلاب علم الحاسوب رحلتهم الجامعية وهم لا يمتلكون خلفية برمجية كافية. يواجهون صعوبة في فهم الأكواد، ولا يعرفون كيف يحولون المسألة إلى خطوات منطقية قابلة للبرمجة.</blockquote>
+                    <ul class="pain-list">
+                        <li><span aria-hidden="true">🧱</span> لا يعرف من أين يبدأ</li>
+                        <li><span aria-hidden="true">🔍</span> يصعب عليه فهم الأكواد</li>
+                        <li><span aria-hidden="true">🧩</span> لا يحوّل المسألة إلى خطوات منطقية</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="solution" class="section alt" aria-labelledby="solution-h">
+                <div class="container">
+                    <p class="eyebrow">الحل</p>
+                    <h2 id="solution-h" class="section-h">كيف تعالج المنصة هذه المشكلة؟</h2>
+                    <div class="feature-grid">
+                        <article class="card feature"><span class="f-icon" aria-hidden="true">🪜</span><h3>التعلم خطوة بخطوة</h3><p>مراحل متدرجة، ولا تُفتح المرحلة التالية قبل أن تتقن السابقة.</p></article>
+                        <article class="card feature"><span class="f-icon" aria-hidden="true">💡</span><h3>أمثلة واضحة</h3><p>كل مثال C++ مشروح سطراً بسطر ومعه ناتجه المتوقع، وقد جُرّب بمترجم حقيقي.</p></article>
+                        <article class="card feature"><span class="f-icon" aria-hidden="true">⌨️</span><h3>تدريبات عملية</h3><p>تمرين تطبيقي في نهاية كل درس تكتب فيه الكود بنفسك.</p></article>
+                        <article class="card feature"><span class="f-icon" aria-hidden="true">🎮</span><h3>ألعاب تعليمية</h3><p>نقاط XP ومستويات وإنجازات وتحديات متنوعة تجعل التعلم ممتعاً دون أن يشتتك.</p></article>
+                        <article class="card feature"><span class="f-icon" aria-hidden="true">🤖</span><h3>مساعد ذكاء اصطناعي</h3><p>«رفيقك البرمجي» يشرح ويحلل ويعطيك تلميحات حين تتعثر.</p></article>
+                    </div>
+                </div>
+            </section>
+
+            <section id="journey" class="section" aria-labelledby="journey-h">
+                <div class="container">
+                    <p class="eyebrow">رحلتك</p>
+                    <h2 id="journey-h" class="section-h">كيف تستفيد من الموقع؟</h2>
+                    <ol class="journey">
+                        <li><span class="j-num" aria-hidden="true">1</span><h3>تعلم المفهوم</h3><p>اقرأ الشرح المبسط والمصطلحات.</p></li>
+                        <li><span class="j-num" aria-hidden="true">2</span><h3>شاهد المثال</h3><p>تتبّع الكود سطراً بسطر مع ناتجه.</p></li>
+                        <li><span class="j-num" aria-hidden="true">3</span><h3>جرب بنفسك</h3><p>اكتب حل التمرين التطبيقي.</p></li>
+                        <li><span class="j-num" aria-hidden="true">4</span><h3>حل الاختبار</h3><p>أجب عن أسئلة الدرس واختبار المرحلة.</p></li>
+                        <li><span class="j-num" aria-hidden="true">5</span><h3>احصل على النقاط</h3><p>اجمع XP والإنجازات وارفع مستواك.</p></li>
+                        <li><span class="j-num" aria-hidden="true">6</span><h3>انتقل للمستوى التالي</h3><p>تنفتح المرحلة التالية بعد النجاح.</p></li>
+                    </ol>
+                </div>
+            </section>
+
+            <section id="stages" class="section alt" aria-labelledby="stages-h">
+                <div class="container">
+                    <p class="eyebrow">المنهج</p>
+                    <h2 id="stages-h" class="section-h">المراحل التعليمية</h2>
+                    <div id="home-stages" class="stage-grid"><p class="muted">جارٍ تحميل المراحل…</p></div>
+                    <p class="center"><a class="btn btn-primary" href="#/path">استعرض المسار الكامل</a></p>
+                </div>
+            </section>
+
+            <section id="ai-section" class="section" aria-labelledby="ai-h">
+                <div class="container">
+                    <p class="eyebrow">مساعدك الذكي</p>
+                    <h2 id="ai-h" class="section-h">«رفيقك البرمجي»: مدرّس C++ في جيبك</h2>
+                    <p class="section-sub">مساعد ذكاء اصطناعي متخصص في تعليم C++ بالعربية، يعمل عبر Google Gemini API من خلال خادم الموقع، ومفتاح الخدمة محفوظ على الخادم ولا يصل إلى متصفحك.</p>
+                    <div class="feature-grid ai-grid">
+                        <article class="card feature"><span class="f-icon" aria-hidden="true">📖</span><h3>اشرح لي مفهوماً</h3><p>تبسيط الأفكار الصعبة بالتدريج وبأمثلة إضافية.</p></article>
+                        <article class="card feature"><span class="f-icon" aria-hidden="true">🔍</span><h3>حلّل الكود</h3><p>شرح أي كود سطراً بسطر ومقارنة المفاهيم مثل while و do while.</p></article>
+                        <article class="card feature"><span class="f-icon" aria-hidden="true">🐞</span><h3>اكتشف الخطأ</h3><p>يفهمك سبب الخطأ بدل أن يعطيك الحل فقط.</p></article>
+                        <article class="card feature"><span class="f-icon" aria-hidden="true">💡</span><h3>أعطني تلميحاً</h3><p>يوجّه تفكيرك دون كشف الحل الكامل عندما تطلب مساعدة في مسألة.</p></article>
+                        <article class="card feature"><span class="f-icon" aria-hidden="true">🎯</span><h3>اختبر معلوماتي</h3><p>يولّد لك أسئلة تدريبية ويصحّح إجاباتك.</p></article>
+                        <article class="card feature"><span class="f-icon" aria-hidden="true">🧠</span><h3>فكّر قبل أن تكتب</h3><p>يساعدك على تقسيم المسألة إلى خطوات منطقية قبل كتابة الكود.</p></article>
+                    </div>
+                    <p class="center"><a class="btn btn-primary" href="#/ai">جرّب رفيقك البرمجي</a></p>
+                </div>
+            </section>
+
+            <section id="video" class="section alt" aria-labelledby="video-h">
+                <div class="container narrow">
+                    <p class="eyebrow">تعرّف علينا</p>
+                    <h2 id="video-h" class="section-h">الفيديو الترويجي</h2>
+                    <div id="promo" class="video-frame">
+                        <video id="promo-video" controls preload="metadata" playsinline hidden aria-label="الفيديو الترويجي لمنصة C++ أكاديمي">
+                            <p>متصفحك لا يدعم تشغيل الفيديو.</p>
+                        </video>
+                        <div id="promo-soon" class="video-soon">
+                            <span class="soon-icon" aria-hidden="true">🎬</span>
+                            <strong>الفيديو الترويجي سيُضاف قريباً</strong>
+                            <p>هذا المكان جاهز لعرض الفيديو بمجرد إضافة الملف <code dir="ltr">assets/promo.mp4</code>.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section cta-band" aria-label="ابدأ الآن">
+                <div class="container center">
+                    <h2 class="section-h">جاهز لكتابة أول برنامج؟</h2>
+                    <p class="section-sub">لا تحتاج إلى حساب ولا إلى خبرة سابقة. ابدأ الدرس الأول الآن.</p>
+                    <a class="btn btn-primary btn-lg" href="#/path">ابدأ رحلتك</a>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============================ العروض الديناميكية ============================ -->
+        <div id="view" class="container view" hidden></div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div>
+                <p class="brand footer-brand"><span class="brand-mark" aria-hidden="true" dir="ltr">C++</span><span class="brand-name">C++ أكاديمي</span></p>
+                <p class="muted">منصة عربية تفاعلية لتعلم لغة C++ من الصفر، مع شروحات مبسطة وتحديات ومساعد ذكاء اصطناعي.</p>
+            </div>
+            <nav aria-label="روابط التذييل">
+                <h2 class="footer-h">الأقسام</h2>
+                <ul class="footer-links">
+                    <li><a href="#/">الرئيسية</a></li>
+                    <li><a href="#/path">المسار التعليمي</a></li>
+                    <li><a href="#/challenges">التحديات</a></li>
+                    <li><a href="#/ai">مساعد الذكاء الاصطناعي</a></li>
+                    <li><a href="#/about">عن المشروع</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="container footer-bottom">
+            <p>© <span id="year">2026</span> C++ أكاديمي. جميع الحقوق محفوظة للمشروع.</p>
+            <p class="tools-line">تم تطوير هذا الموقع باستخدام Claude AI وGoogle Gemini API وHTML وCSS وJavaScript وCloudflare Pages.</p>
+        </div>
+    </footer>
+
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <div id="celebrate" class="celebrate"></div>
+    <dialog id="dialog" class="dialog" aria-labelledby="dialog-title"></dialog>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

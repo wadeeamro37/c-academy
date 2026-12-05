@@ -1,0 +1,11 @@
+# Used by `npx wrangler pages dev .` (local) and `npx wrangler pages deploy .` (direct upload).
+name = "cpp-academy"
+pages_build_output_dir = "."
+compatibility_date = "2026-11-01"
+
+# Optional: shared rate-limit counters across Workers isolates.
+# 1) npx wrangler kv namespace create RATE_LIMIT_KV
+# 2) paste the returned id below and uncomment
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "<your-namespace-id>"

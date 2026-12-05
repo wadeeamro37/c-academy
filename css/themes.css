@@ -1,0 +1,83 @@
+/* Design tokens. Dark (navy + violet + cyan) and light (white/grey + blue + violet). */
+:root {
+    --font: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.45);
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root,
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #0b1020;
+    --bg-alt: #0f1630;
+    --surface: #131b38;
+    --surface-2: #1a2447;
+    --border: #2a3866;
+    --text: #e9edff;
+    --muted: #a3afd6;
+    --primary: #7c3aed;
+    --primary-hover: #8b5cf6;
+    --on-primary: #ffffff;
+    --accent: #22d3ee;
+    --accent-soft: rgba(34, 211, 238, 0.14);
+    --primary-soft: rgba(139, 92, 246, 0.2);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.14);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --danger-solid: #dc2626;
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.14);
+    --code-bg: #0a0f1f;
+    --code-text: #e3e8ff;
+    --tok-kw: #c4b5fd;
+    --tok-type: #67e8f9;
+    --tok-str: #86efac;
+    --tok-num: #fcd34d;
+    --tok-comment: #8a96bf;
+    --tok-pp: #f9a8d4;
+    --tok-fn: #93c5fd;
+    --tok-io: #5eead4;
+    --hero-glow-1: rgba(124, 58, 237, 0.35);
+    --hero-glow-2: rgba(34, 211, 238, 0.22);
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+    --bg: #f8fafc;
+    --bg-alt: #eef2f9;
+    --surface: #ffffff;
+    --surface-2: #f1f5fb;
+    --border: #d3dbea;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #6d28d9;
+    --primary-hover: #5b21b6;
+    --on-primary: #ffffff;
+    --accent: #0369a1;
+    --accent-soft: rgba(3, 105, 161, 0.1);
+    --primary-soft: rgba(109, 40, 217, 0.1);
+    --success: #047857;
+    --success-soft: rgba(4, 120, 87, 0.1);
+    --danger: #b91c1c;
+    --danger-soft: rgba(185, 28, 28, 0.08);
+    --danger-solid: #b91c1c;
+    --warn: #92400e;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --code-bg: #f1f5f9;
+    --code-text: #0f172a;
+    --tok-kw: #6d28d9;
+    --tok-type: #0e7490;
+    --tok-str: #166534;
+    --tok-num: #b45309;
+    --tok-comment: #5b6b82;
+    --tok-pp: #be185d;
+    --tok-fn: #1d4ed8;
+    --tok-io: #0f766e;
+    --shadow: 0 10px 30px -14px rgba(15, 23, 42, 0.25);
+    --hero-glow-1: rgba(109, 40, 217, 0.16);
+    --hero-glow-2: rgba(3, 105, 161, 0.14);
+}
