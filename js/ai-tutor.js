@@ -162,8 +162,12 @@ function blocks(text) {
         tableRows = [];
     };
 
-    const isTableRow = line =>
-        /^\|.*\|$/.test(line) && line.split('|').length >= 3;
+   const isTableRow = line => {
+    const trimmed = line.trim();
+    return trimmed.startsWith('|') &&
+           trimmed.endsWith('|') &&
+           trimmed.split('|').length >= 3;
+};
 
     for (const raw of normalized.split('\n')) {
         const line = raw.trim();
