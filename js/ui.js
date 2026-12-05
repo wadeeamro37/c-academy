@@ -41,26 +41,44 @@ export function $$(sel, root = document) {
 }
 
 // --------------------------------------------------------------------- rich text
-/** Inline markup: `code` and **bold**. Always builds DOM nodes, never HTML strings. */
+
+/** Inline Markdown: bold, italic, inline code, and safe links. */
 export function rich(text) {
     const frag = document.createDocumentFragment();
-    String(text ?? '')
-        .split(/(`[^`]+`|\*\*[^*]+\*\*)/g)
-        .forEach((part) => {
-            if (!part) return;
-            if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
-                frag.append(h('code', { class: 'inline-code', dir: 'ltr' }, part.slice(1, -1)));
-            } else if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-                frag.append(h('strong', null, part.slice(2, -2)));
+
+    const pattern = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g;
+
+    String(text ?? '').split(pattern).forEach((part) => {
+        if (!part) return;
+
+        if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+            frag.append(
+                h('code', { class: 'inline-code', dir: 'ltr' }, part.slice(1, -1))
+            );
+        } else if (part.startsWith('**') && part.endsWith('**')) {
+            frag.append(h('strong', null, part.slice(2, -2)));
+        } else if (part.startsWith('*') && part.endsWith('*')) {
+            frag.append(h('em', null, part.slice(1, -1)));
+        } else if (part.startsWith('[') && part.includes('](')) {
+            const match = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+
+            if (match) {
+                frag.append(
+                    h('a', {
+                        href: match[2],
+                        target: '_blank',
+                        rel: 'noopener noreferrer'
+                    }, match[1])
+                );
             } else {
                 frag.append(document.createTextNode(part));
             }
-        });
-    return frag;
-}
+        } else {
+            frag.append(document.createTextNode(part));
+        }
+    });
 
-export function para(text, cls) {
-    return h('p', { class: cls }, rich(text));
+    return frag;
 }
 
 // ------------------------------------------------------------------ C++ highlight
