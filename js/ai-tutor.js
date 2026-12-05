@@ -166,8 +166,8 @@ function blocks(text) {
 
    const isTableRow = line => {
     const trimmed = line.trim();
-    return trimmed.startsWith('|') &&
-           trimmed.endsWith('|') &&
+
+    return trimmed.includes('|') &&
            trimmed.split('|').length >= 3;
 };
 
