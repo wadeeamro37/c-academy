@@ -81,6 +81,11 @@ export function rich(text) {
     return frag;
 }
 
+/** A paragraph with inline Markdown. Used by lessons and quizzes. */
+export function para(text, cls) {
+    return h('p', cls ? { class: cls } : null, rich(text));
+}
+
 // ------------------------------------------------------------------ C++ highlight
 const KEYWORDS = new Set(
     'if else for while do switch case default break continue return const using namespace true false void auto struct class new delete sizeof static inline'.split(' '),
@@ -157,6 +162,170 @@ export function codeBlock(code, { title = 'C++', output = false } = {}) {
         h('figcaption', { class: 'code-head' }, h('span', { class: 'code-title', dir: 'ltr' }, title), btn),
         h('pre', { class: 'code', dir: 'ltr', tabindex: '0' }, h('code', null, output ? text : highlight(text))),
     );
+}
+
+// ------------------------------------------------------------ block-level Markdown
+// Safe renderer for AI replies: builds DOM nodes only (never innerHTML), so no
+// external library and no XSS risk. Supports headings, paragraphs, bullet and
+// numbered lists, tables, quotes, horizontal rules and fenced code blocks.
+
+const MD_FENCE = /^\s*```\s*([\w+#.-]*)\s*$/;
+const MD_HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
+const MD_HR = /^\s*([-*_])(?:\s*\1){2,}\s*$/;
+const MD_LIST = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+const MD_QUOTE = /^\s*>\s?(.*)$/;
+const MD_TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+
+function mdSplitRow(line) {
+    let s = line.trim();
+    if (s.startsWith('|')) s = s.slice(1);
+    if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
+    return s.split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, '|').trim());
+}
+
+function mdStartsBlock(line, next) {
+    return (
+        MD_FENCE.test(line) ||
+        MD_HEADING.test(line) ||
+        MD_HR.test(line) ||
+        MD_LIST.test(line) ||
+        MD_QUOTE.test(line) ||
+        (line.includes('|') && next !== undefined && MD_TABLE_SEP.test(next))
+    );
+}
+
+function mdInline(text) {
+    return rich(text);
+}
+
+export function renderMarkdown(src) {
+    const root = document.createDocumentFragment();
+
+    const text = String(src ?? '')
+        .replace(/\r\n?/g, '\n')
+        // stray "نسخ" / "cpp" lines pasted before a code fence
+        .replace(/^[ \t]*(?:نسخ|cpp|c\+\+)(?:[ \t]*(?:نسخ|cpp|c\+\+))*[ \t]*\n(?=[ \t]*```)/gim, '');
+
+    const lines = text.split('\n');
+    let i = 0;
+
+    while (i < lines.length) {
+        const line = lines[i];
+
+        if (!line.trim()) {
+            i++;
+            continue;
+        }
+
+        // fenced code
+        let m = line.match(MD_FENCE);
+        if (m) {
+            const lang = (m[1] || '').toLowerCase();
+            const buf = [];
+            i++;
+            while (i < lines.length && !MD_FENCE.test(lines[i])) buf.push(lines[i++]);
+            i++; // closing fence (or end of text)
+            const isCpp = !lang || ['cpp', 'c++', 'cc', 'cxx', 'c', 'h', 'hpp'].includes(lang);
+            root.append(
+                codeBlock(buf.join('\n'), {
+                    title: isCpp ? 'C++' : lang,
+                    output: !isCpp,
+                }),
+            );
+            continue;
+        }
+
+        // heading
+        m = line.match(MD_HEADING);
+        if (m) {
+            root.append(h(`h${Math.min(m[1].length + 2, 6)}`, { class: 'md-heading' }, mdInline(m[2])));
+            i++;
+            continue;
+        }
+
+        // horizontal rule
+        if (MD_HR.test(line)) {
+            root.append(h('hr', { class: 'md-hr' }));
+            i++;
+            continue;
+        }
+
+        // table
+        if (line.includes('|') && i + 1 < lines.length && MD_TABLE_SEP.test(lines[i + 1])) {
+            const head = mdSplitRow(line);
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
+                rows.push(mdSplitRow(lines[i]));
+                i++;
+            }
+            const cols = head.length;
+            root.append(
+                h(
+                    'div',
+                    { class: 'md-table-wrap' },
+                    h(
+                        'table',
+                        { class: 'md-table' },
+                        h('thead', null, h('tr', null, head.map((c) => h('th', null, mdInline(c))))),
+                        h(
+                            'tbody',
+                            null,
+                            rows.map((r) =>
+                                h(
+                                    'tr',
+                                    null,
+                                    Array.from({ length: cols }, (_, k) => h('td', null, mdInline(r[k] ?? ''))),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            );
+            continue;
+        }
+
+        // blockquote
+        if (MD_QUOTE.test(line)) {
+            const buf = [];
+            while (i < lines.length && MD_QUOTE.test(lines[i])) {
+                buf.push(lines[i].match(MD_QUOTE)[1]);
+                i++;
+            }
+            root.append(h('blockquote', { class: 'md-quote' }, renderMarkdown(buf.join('\n'))));
+            continue;
+        }
+
+        // list (flat; nested items are shown as items of the same list)
+        m = line.match(MD_LIST);
+        if (m) {
+            const ordered = /\d/.test(m[2]);
+            const items = [];
+            while (i < lines.length) {
+                const lm = lines[i].match(MD_LIST);
+                if (!lm || /\d/.test(lm[2]) !== ordered) break;
+                items.push(lm[3]);
+                i++;
+            }
+            root.append(h(ordered ? 'ol' : 'ul', { class: 'md-list' }, items.map((it) => h('li', null, mdInline(it)))));
+            continue;
+        }
+
+        // paragraph
+        const buf = [];
+        while (i < lines.length && lines[i].trim() && (buf.length === 0 || !mdStartsBlock(lines[i], lines[i + 1]))) {
+            buf.push(lines[i]);
+            i++;
+        }
+        const kids = [];
+        buf.forEach((l, idx) => {
+            if (idx) kids.push(h('br'));
+            kids.push(mdInline(l.trim()));
+        });
+        root.append(h('p', { class: 'md-p' }, kids));
+    }
+
+    return root;
 }
 
 // ------------------------------------------------------------------------ toasts
