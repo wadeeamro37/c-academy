@@ -250,11 +250,11 @@ async function callGroq(env, { mode, context, messages }) {
             signal: controller.signal,
         });
 
-        if (!res.ok) {
-            console.error('Groq upstream status', res.status);
-            return { upstreamStatus: res.status };
-        }
-
+       if (!res.ok) {
+    const errorDetails = await res.text();
+    console.error('Groq upstream error:', res.status, errorDetails);
+    return { upstreamStatus: res.status };
+}
         const data = await res.json();
         return { data };
 
