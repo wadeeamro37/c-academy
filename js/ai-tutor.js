@@ -51,6 +51,7 @@ export function prefillTutor({ mode = 'explain', text = '', context = '' }) {
 
 // ------------------------------------------------------------------ markdown-lite
 
+
 export function renderMarkdown(text) {
     const frag = document.createDocumentFragment();
     const parts = String(text ?? '').split(/```/);
@@ -58,8 +59,13 @@ export function renderMarkdown(text) {
     parts.forEach((part, i) => {
         if (i % 2 === 1) {
             const nl = part.indexOf('\n');
-            const lang = nl === -1 ? '' : part.slice(0, nl).trim();
-            const body = nl === -1 ? part : part.slice(nl + 1);
+
+            const lang = (nl === -1 ? part : part.slice(0, nl))
+                .replace(/\*\*نسخ\*\*/g, '')
+                .replace(/نسخ/g, '')
+                .trim();
+
+            const body = nl === -1 ? '' : part.slice(nl + 1);
 
             frag.append(
                 codeBlock(body.replace(/\n+$/, ''), {
@@ -74,11 +80,18 @@ export function renderMarkdown(text) {
     return frag;
 }
 
+
+
 function blocks(text) {
     const out = [];
     let list = null;
     let para = [];
     let tableRows = [];
+
+    // إصلاح علامات Markdown التي قد يرسلها النموذج بشكل غير صحيح.
+    const normalized = String(text ?? '')
+        .replace(/\\\|/g, '|')
+        .replace(/\s*\|\s*\|\s*/g, '|\n|');
 
     const flushPara = () => {
         if (para.length) {
@@ -95,17 +108,24 @@ function blocks(text) {
     const flushTable = () => {
         if (!tableRows.length) return;
 
+        const parseRow = row =>
+            row.trim()
+                .replace(/^\|/, '')
+                .replace(/\|$/, '')
+                .split('|')
+                .map(cell => cell.trim());
+
+        // تجاهل صف الفواصل الذي يحدد رؤوس الجدول.
         const rows = tableRows.filter(row =>
-            !/^\s*\|?[\s:-]+\|[\s|:-]*$/.test(row)
+            !/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(row)
         );
 
         if (rows.length) {
-            const parseRow = row =>
-                row.trim().replace(/^\|/, '').replace(/\|$/, '')
-                    .split('|').map(cell => cell.trim());
-
             const headers = parseRow(rows[0]);
-            const table = h('table', { class: 'md-table' });
+
+            const table = h('table', {
+                class: 'md-table'
+            });
 
             const thead = h('thead');
             const headerRow = h('tr');
@@ -143,14 +163,22 @@ function blocks(text) {
     };
 
     const isTableRow = line =>
-        /^\s*\|.*\|?\s*$/.test(line) && line.includes('|');
+        /^\|.*\|$/.test(line) && line.split('|').length >= 3;
 
-    for (const raw of String(text).split('\n')) {
+    for (const raw of normalized.split('\n')) {
         const line = raw.trim();
 
-        const bullet = /^\s*[-*•]\s+(.*)$/.exec(line);
-        const numbered = /^\s*(\d+)[.)]\s+(.*)$/.exec(line);
-        const heading = /^\s*(#{1,4})\s+(.*)$/.exec(line);
+        const bullet = /^[-*•]\s+(.*)$/.exec(line);
+        const numbered = /^(\d+)[.)]\s+(.*)$/.exec(line);
+        const heading = /^(#{1,4})\s+(.*)$/.exec(line);
+
+        if (/^---+$/.test(line)) {
+            flushPara();
+            flushList();
+            flushTable();
+            out.push(h('hr'));
+            continue;
+        }
 
         if (isTableRow(line)) {
             flushPara();
@@ -169,6 +197,7 @@ function blocks(text) {
             flushList();
 
             const level = heading[1].length + 1;
+
             out.push(
                 h(`h${level}`, { class: 'md-h' }, rich(heading[2]))
             );
@@ -197,6 +226,7 @@ function blocks(text) {
 
     return out;
 }
+
 
 
 // -------------------------------------------------------------------- view
