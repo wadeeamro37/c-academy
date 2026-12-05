@@ -4,8 +4,8 @@
 // - The browser never sees the key, the model name or raw upstream errors.
 // - User-supplied code is only ever sent to the model as text; it is never executed here.
 
-const DEFAULT_MODEL = 'gemini-3.8-flash'; // override with the GEMINI_MODEL variable
-const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+const DEFAULT_MODEL = 'openai/gpt-oss-120b';
+const API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 const LIMITS = {
     maxBodyBytes: 24 * 1024, // whole request body
@@ -189,61 +189,88 @@ function validate(payload) {
     return { mode, context, messages: merged };
 }
 
-// ---------------------------------------------------------------- Gemini call
-function extractText(data) {
-    const cand = data && Array.isArray(data.candidates) ? data.candidates[0] : null;
-    if (!cand) return { blocked: Boolean(data && data.promptFeedback && data.promptFeedback.blockReason), text: '' };
-    const parts = (cand.content && cand.content.parts) || [];
-    const text = parts
-        .filter((p) => typeof p.text === 'string' && !p.thought)
-        .map((p) => p.text)
-        .join('')
-        .trim();
-    return { blocked: cand.finishReason === 'SAFETY' || cand.finishReason === 'PROHIBITED_CONTENT', text, finish: cand.finishReason };
+
+// ---------------------------------------------------------------- Groq call
+
+function extractGroqText(data) {
+    const choice = data?.choices?.[0];
+    const text = choice?.message?.content;
+
+    return {
+        text: typeof text === 'string' ? text.trim() : '',
+        finish: choice?.finish_reason || '',
+    };
 }
 
-async function callGemini(env, { mode, context, messages }, { thinking = true } = {}) {
-    const model = (env.GEMINI_MODEL && /^[a-z0-9._-]{3,60}$/i.test(env.GEMINI_MODEL) ? env.GEMINI_MODEL : DEFAULT_MODEL).trim();
+async function callGroq(env, { mode, context, messages }) {
+    const model = (
+        env.GROQ_MODEL &&
+        /^[a-z0-9._/-]{3,80}$/i.test(env.GROQ_MODEL)
+            ? env.GROQ_MODEL
+            : DEFAULT_MODEL
+    ).trim();
+
     const system =
         SYSTEM_PROMPT +
         '\n\n' +
         MODES[mode] +
         (context ? `\nسياق: الطالب يدرس حالياً في المنصة: «${context}».` : '');
 
+    const groqMessages = [
+        { role: 'system', content: system },
+        ...messages.map((m) => ({
+            role: m.role === 'model' ? 'assistant' : 'user',
+            content: m.text,
+        })),
+    ];
+
     const body = {
-        systemInstruction: { parts: [{ text: system }] },
-        contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
-        generationConfig: {
-            temperature: 0.5,
-            maxOutputTokens: LIMITS.maxOutputTokens,
-        },
+        model,
+        messages: groqMessages,
+        temperature: 0.5,
+        max_completion_tokens: LIMITS.maxOutputTokens,
+        reasoning_effort: 'low',
+        stream: false,
     };
-    // Low thinking keeps answers fast; if the model rejects the field we retry without it (see handler).
-    if (thinking) body.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), LIMITS.upstreamTimeoutMs);
+    const timer = setTimeout(
+        () => controller.abort(),
+        LIMITS.upstreamTimeoutMs
+    );
+
     try {
-        const res = await fetch(`${API_BASE}${encodeURIComponent(model)}:generateContent`, {
+        const res = await fetch(API_URL, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${env.GEMINI_API_KEY}`,
+            },
             body: JSON.stringify(body),
             signal: controller.signal,
         });
+
         if (!res.ok) {
-            // Log status only (never the key or request) for `wrangler pages deployment tail`.
-            console.error('Gemini upstream status', res.status);
+            console.error('Groq upstream status', res.status);
             return { upstreamStatus: res.status };
         }
+
         const data = await res.json();
         return { data };
+
     } catch (e) {
-        console.error('Gemini request failed', e && e.name);
-        return { timeout: e && e.name === 'AbortError', networkError: true };
+        console.error('Groq request failed', e?.name);
+
+        return {
+            timeout: e?.name === 'AbortError',
+            networkError: true,
+        };
+
     } finally {
         clearTimeout(timer);
     }
 }
+
 
 // ---------------------------------------------------------------- handlers
 export async function onRequestGet({ env }) {
@@ -282,8 +309,7 @@ export async function onRequestPost(context) {
     const checked = validate(payload);
     if (checked.error) return fail(400, 'BAD_REQUEST', checked.error);
 
-    let result = await callGemini(env, checked);
-    if (result.upstreamStatus === 400) result = await callGemini(env, checked, { thinking: false });
+   const result = await callGroq(env, checked);
     if (result.timeout) return fail(504, 'TIMEOUT', 'استغرق المساعد وقتاً أطول من المتوقع. حاول مرة أخرى بسؤال أقصر.');
     if (result.networkError) return fail(502, 'UPSTREAM_UNREACHABLE', 'تعذّر الوصول إلى خدمة الذكاء الاصطناعي حالياً. حاول لاحقاً.');
     if (result.upstreamStatus) {
@@ -295,11 +321,17 @@ export async function onRequestPost(context) {
         return fail(502, 'UPSTREAM_ERROR', 'حدث خطأ في خدمة الذكاء الاصطناعي. حاول مرة أخرى.');
     }
 
-    const out = extractText(result.data);
-    if (out.blocked) return fail(422, 'BLOCKED', 'لا أستطيع الإجابة عن هذا الطلب. جرّب صياغة سؤال تعليمي عن C++.');
-    if (!out.text) return fail(502, 'EMPTY', 'لم يصل رد من المساعد. حاول مرة أخرى.');
+    const out = extractGroqText(result.data);
 
-    return json(200, { ok: true, reply: out.text, truncated: out.finish === 'MAX_TOKENS' });
+if (!out.text) {
+    return fail(502, 'EMPTY', 'لم يصل رد من المساعد. حاول مرة أخرى.');
+}
+
+return json(200, {
+    ok: true,
+    reply: out.text,
+    truncated: out.finish === 'length',
+});
 }
 
 // Any other method
