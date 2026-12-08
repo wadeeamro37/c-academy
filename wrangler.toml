@@ -9,3 +9,7 @@ compatibility_date = "2026-11-01"
 # [[kv_namespaces]]
 # binding = "RATE_LIMIT_KV"
 # id = "<your-namespace-id>"
+[vars]
+JUDGE0_URL = "https://api.onlinecompiler.io/api/judge0"
+JUDGE0_AUTH_HEADER = "X-Auth-Token"
+JUDGE0_LANGUAGE_ID = "54"
