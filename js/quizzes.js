@@ -18,6 +18,7 @@ import {
     XP,
 } from './gamification.js';
 import { prefillTutor } from './ai-tutor.js';
+import { judgeReady, judgeVerdict, runPanel } from './judge-ui.js';
 
 export const TYPE_LABELS = {
     mcq: 'اختيار من متعدد',
@@ -216,7 +217,27 @@ export function questionView(q, opts = {}) {
         if (q.stdin) info.push(h('div', { class: 'io-pair' }, h('span', { class: 'io-label' }, 'مدخلات الاختبار'), codeBlock(q.stdin.replace(/\n$/, ''), { title: 'input', output: true })));
         if (q.expectedOutput) info.push(h('div', { class: 'io-pair' }, h('span', { class: 'io-label' }, 'المخرجات المتوقعة'), codeBlock(q.expectedOutput.replace(/\n$/, ''), { title: 'output', output: true })));
 
-        const check = () => {
+        let forced = null; // verdict coming from the server-side Test Cases
+        const check = async () => {
+            const tid = q.testId || q.id;
+            if (!forced && judgeReady(tid)) {
+                checkBtn.disabled = true;
+                const v = await judgeVerdict(tid, ta.value);
+                checkBtn.disabled = false;
+                if (v.error) {
+                    clear(box);
+                    box.className = 'q-feedback is-wrong';
+                    box.append(h('p', { class: 'fb-title' }, h('span', { 'aria-hidden': 'true' }, '⚠ '), v.error));
+                    return;
+                }
+                forced = { correct: v.passed, note: v.note };
+                try {
+                    await check();
+                } finally {
+                    forced = null;
+                }
+                return;
+            }
             const code = ta.value;
             const clean = stripComments(code);
             const results = [];
@@ -234,13 +255,13 @@ export function questionView(q, opts = {}) {
             // balanced braces / parentheses sanity check
             const bal = (o, c) => (clean.split(o).length === clean.split(c).length);
             results.push({ ok: bal('{', '}') && bal('(', ')'), msg: 'الأقواس {} و () متوازنة' });
-            const correct = results.every((r) => r.ok);
+            const correct = forced ? forced.correct : results.every((r) => r.ok);
             const list = h(
                 'ul',
                 { class: 'check-list' },
                 results.map((r) => h('li', { class: r.ok ? 'ok' : 'bad' }, h('span', { 'aria-hidden': 'true' }, r.ok ? '✓ ' : '✕ '), r.msg)),
             );
-            const note = h('div', null, list, h('p', { class: 'muted small' }, 'يفحص الموقع بنية الكود فقط ولا يشغّله. للتأكد الكامل جرّبه على جهازك أو اطلب مراجعته من رفيقك البرمجي.'));
+            const note = forced ? forced.note : h('div', null, list, h('p', { class: 'muted small' }, 'يفحص الموقع بنية الكود فقط ولا يشغّله. للتأكد الكامل جرّبه على جهازك أو اطلب مراجعته من رفيقك البرمجي.'));
             if (mode === 'test') {
                 // One graded result per question: only a pass (or skipping) ends it; failed checks can be retried.
                 if (correct) {
@@ -317,7 +338,7 @@ export function questionView(q, opts = {}) {
             },
             '🤖 راجع كودي مع رفيقك',
         );
-        return [info, ta, h('div', { class: 'q-actions wrap' }, checkBtn, hintBtn, solBtn, skipBtn, askBtn), extras, box];
+        return [info, ta, runPanel(ta), h('div', { class: 'q-actions wrap' }, checkBtn, hintBtn, solBtn, skipBtn, askBtn), extras, box];
     }
 
     function render() {

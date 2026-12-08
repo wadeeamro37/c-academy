@@ -212,7 +212,7 @@ export function renderLesson(container, stages, lessonId) {
     exerciseHost.append(
         h('h3', { class: 'ex-title' }, lesson.exercise.title),
         questionView(
-            { ...lesson.exercise, type: 'program', prompt: lesson.exercise.description },
+            { ...lesson.exercise, type: 'program', prompt: lesson.exercise.description, testId: `${lesson.id}:exercise` },
             {
                 mode: 'lesson',
                 onAnswer: (correct, info) => {

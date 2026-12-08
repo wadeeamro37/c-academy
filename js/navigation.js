@@ -7,6 +7,7 @@ const ROUTE_LINKS = {
     test: '#/challenges',
     challenges: '#/challenges',
     ai: '#/ai',
+    playground: '#/playground',
     about: '#/about',
 };
 
@@ -24,6 +25,7 @@ export function parseRoute() {
     if (a === 'path') return { name: 'path' };
     if (a === 'challenges') return { name: 'challenges' };
     if (a === 'ai') return { name: 'ai' };
+    if (a === 'playground') return { name: 'playground' };
     if (a === 'about') return { name: 'about' };
     if (a === 'lesson' && b) return { name: 'lesson', id: b };
     if (a === 'test' && b) return { name: 'test', id: b };

@@ -219,6 +219,13 @@ async function onRoute(route) {
             titleText = 'التحديات';
             renderChallengesPage(view, stages);
             break;
+        case 'playground': {
+            titleText = 'مختبر البرمجة';
+            renderLoading(view);
+            const pg = await import('./playground.js');
+            pg.renderPlayground(view);
+            break;
+        }
         case 'ai':
             titleText = 'رفيقك البرمجي';
             renderTutor(view);

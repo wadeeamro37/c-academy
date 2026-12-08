@@ -1,0 +1,55 @@
+/* Compiler / Playground additions. Uses only the existing design tokens (themes.css). */
+.editor { --ed-fs: 14px; --ed-lh: 24px; display: grid; grid-template-columns: auto 1fr; height: min(58vh, 480px); min-height: 260px; border: 1px solid var(--border); border-radius: 14px; background: var(--code-bg); overflow: hidden; direction: ltr; text-align: left; }
+.ed-gutter, .ed-hl, .ed-input { margin: 0; font-family: var(--mono); font-size: var(--ed-fs); line-height: var(--ed-lh); tab-size: 4; letter-spacing: 0; }
+.ed-gutter { padding: 12px 10px 12px 12px; overflow: hidden; text-align: right; color: var(--muted); background: var(--surface-2); border-inline-end: 1px solid var(--border); user-select: none; min-width: 42px; }
+.ed-gn.is-error { color: var(--danger); font-weight: 800; }
+.ed-gn.is-warning { color: var(--warn); font-weight: 800; }
+.ed-body { position: relative; min-width: 0; }
+.ed-hl, .ed-input { position: absolute; inset: 0; padding: 12px 14px; white-space: pre; overflow: auto; border: 0; }
+.ed-hl { overflow: hidden; pointer-events: none; color: var(--code-text); }
+.ed-hl code { font: inherit; }
+.ed-input { background: transparent; color: transparent; caret-color: var(--text); resize: none; outline: none; width: 100%; height: 100%; -webkit-text-fill-color: transparent; }
+.ed-input::selection { background: var(--primary-soft); -webkit-text-fill-color: transparent; }
+.ed-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ed-marks-in { position: relative; }
+.ed-mark { position: absolute; inset-inline: 0; margin-top: 12px; }
+
+.ed-mark.is-error { background: var(--danger-soft); box-shadow: inset 3px 0 0 var(--danger); }
+.ed-mark.is-warning { background: var(--warn-soft); box-shadow: inset 3px 0 0 var(--warn); }
+.editor:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.pg-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.pg-status { min-height: 1.6em; margin: 10px 0 4px; font-weight: 700; }
+.pg-status.ok { color: var(--success); }
+.pg-status.bad { color: var(--danger); }
+.pg-status.warn { color: var(--warn); }
+.pg-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+.pg-h { font-size: 1.05rem; margin: 14px 0 6px; }
+.pg-stdin { min-height: 140px; font-family: var(--mono); resize: vertical; }
+.pg-output, .run-output { min-height: 140px; max-height: 280px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--code-bg); white-space: pre-wrap; overflow: auto; overflow-wrap: anywhere; margin: 0; }
+.run-output:empty { display: none; }
+.pg-problem-list { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.pg-problem-list li { display: flex; gap: 10px; align-items: baseline; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); }
+.pg-problem-list .is-error .pg-sev { color: var(--danger); }
+.pg-problem-list .is-warning .pg-sev { color: var(--warn); }
+.pg-msg { overflow-wrap: anywhere; text-align: left; }
+.pg-raw { padding: 10px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pg-ai-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.pg-ai-out { margin-top: 12px; }
+.pg-ai-out .msg-body { padding: 10px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-2); overflow-wrap: anywhere; }
+.pg-ai-out .msg-body p:last-child { margin-bottom: 0; }
+
+.run-panel { margin-top: 10px; }
+.run-input { font-family: var(--mono); resize: vertical; }
+.judge-result .ok { color: var(--success); font-weight: 700; }
+.judge-result .bad { color: var(--danger); font-weight: 700; }
+.judge-tests { list-style: none; padding: 0; display: grid; gap: 6px; }
+.judge-tests li.ok { color: var(--success); }
+.judge-tests li.bad { color: var(--danger); }
+.judge-detail { color: var(--text); font-weight: 400; margin-top: 6px; }
+
+@media (max-width: 640px) {
+    .editor { --ed-fs: 16px; --ed-lh: 26px; height: min(60vh, 420px); }
+    .pg-panels { grid-template-columns: 1fr; }
+    .pg-toolbar .btn { flex: 1 1 calc(50% - 8px); }
+}
